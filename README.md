@@ -57,18 +57,19 @@ Claude will interview you about your project (tech stack, deployment target, pre
 | `work-verifier` | Comprehensive verification (tests, quality, requirements) |
 | `tester` | E2E + unit tests + coverage reporting |
 
-### Skills (8 total, ~800 tokens idle)
+### Skills (9 total, ~900 tokens idle)
 
-| Skill | Invocation |
-|-------|------------|
-| Systematic Debugging | `/systematic-debugging` |
-| TDD | `/tdd` |
-| Frontend Design | `/frontend-design` |
-| 10/10 Frontend | `/10-10-frontend` |
-| Webapp Testing | `/webapp-testing` |
-| Feature Development | `/feature-dev` |
-| Create New Skill | `/new-skill` |
-| Create New Agent | `/new-agent` |
+| Skill | Invocation | Purpose |
+|-------|------------|---------|
+| Systematic Debugging | `/systematic-debugging` | 6-phase debugging methodology |
+| TDD | `/tdd` | RED-GREEN-REFACTOR cycle enforcement |
+| Frontend Design | `/frontend-design` | Distinctive UI creation workflow |
+| 10/10 Frontend | `/10-10-frontend` | Screenshot loop until design scores 10/10 |
+| Webapp Testing | `/webapp-testing` | Write Playwright E2E test suites |
+| E2E Testing Loop | `/e2e-loop` | Automated exploratory testing via Claude + Ralph loop |
+| Feature Development | `/feature-dev` | 7-phase feature development lifecycle |
+| Create New Skill | `/new-skill` | CSO-optimized skill creation wizard |
+| Create New Agent | `/new-agent` | Agent creation with on-demand catalog |
 
 ### Commands
 
@@ -87,9 +88,34 @@ Claude will interview you about your project (tech stack, deployment target, pre
 - **PostToolUse**: Auto-formatting, type checking (configured per stack)
 - **Stop**: Work verification prompt before session exit
 
+### E2E Testing Loop (`/e2e-loop`)
+
+Automated exploratory E2E testing — Claude becomes the tester, navigating your running web app with Playwright, clicking through every workflow, and documenting bugs in a structured FINDINGS.md report.
+
+**How it works:**
+1. **Recon** — scans your codebase for routes, groups them into test phases
+2. **Setup** — installs Playwright, saves auth state, generates test infrastructure
+3. **Execute** — runs a Ralph Wiggum loop where each iteration tests one phase deeply
+4. **Review** — summarizes findings with severity counts
+
+**What it generates** in `e2e-results/`:
+- `loop-prompt.md` — per-iteration instructions with quality rules
+- `phase-tracker.md` — checkbox tracker for test progress
+- `FINDINGS.md` — structured bug report (severity, screenshots, repro steps)
+- `playwright-helper.ts` — reusable browser automation utilities
+- `test-data-helper.ts` — mock data insertion for Supabase projects
+
+**Quality rules baked in** (learned from real testing failures):
+- "Page loads" is NOT testing — must click buttons, fill forms, verify outcomes
+- Empty pages need mock data — insert before testing, don't report "no data" as a bug
+- User reports are TRUTH — never dismiss as "design decisions"
+- Write .ts files, not inline bash — avoids escaping issues
+
+**Complementary to `/webapp-testing`**: webapp-testing writes deterministic test suites for CI. e2e-loop is exploratory — Claude discovers unknown unknowns.
+
 ## Idle Context Budget
 
-~1,850 tokens total (8 rules + 8 skill descriptions + 6 agent descriptions). Full content loads only on invocation.
+~1,950 tokens total (8 rules + 9 skill descriptions + 6 agent descriptions). Full content loads only on invocation.
 
 ## Evolution Protocol
 
