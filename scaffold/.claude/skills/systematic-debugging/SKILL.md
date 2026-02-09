@@ -24,6 +24,33 @@ MANDATORY: Follow this 6-phase runbook exactly. Do NOT skip phases. Do NOT jump 
 - Use **binary search**: if the failure path is long, insert assertions or logs at the midpoint to halve the search space. Repeat.
 - Use **git bisect** when a previously-working feature broke: `git bisect start`, `git bisect bad`, `git bisect good <known-good-sha>`, then test each step.
 
+## Web Application Error Checklist
+
+When debugging a web app, check the most common errors first (ordered by frequency from research):
+
+### Frontend Errors
+- [ ] Functionality Not Implemented (29.7%) — component exists but has no logic
+- [ ] Unresponsive Components (23.7%) — click/submit does nothing
+- [ ] Website Start Failed (14.3%) — dev server won't start
+- [ ] Data Fetching Failure (9.7%) — wrong URL, CORS, missing auth header
+- [ ] Form Submission Errors (9.7%) — payload shape doesn't match API schema
+- [ ] Missing File Reference (4.7%) — importing nonexistent file
+- [ ] Incorrect Color Theme (3.0%) — wrong CSS variables applied
+- [ ] Missing Module (2.7%) — npm package not installed
+- [ ] Syntax Error (2.7%) — parse failure in source
+
+### Backend Errors
+- [ ] No Database Interaction (34.3%) — returning fake/hardcoded data instead of querying DB
+- [ ] API Not Implemented (33.3%) — endpoint is a stub or returns 501
+- [ ] Database Setup Error (19.7%) — connection string wrong, migrations not run
+- [ ] Service Won't Start (12.7%) — port conflict, missing env var, dependency error
+
+### Database Errors
+- [ ] Database Empty (46.7%) — no seed data, tables exist but no rows
+- [ ] Data Fields Missing (26.0%) — schema incomplete, columns missing
+- [ ] Tables Missing (19.7%) — migration not run or schema not created
+- [ ] Data Structure Insufficient (7.7%) — schema doesn't match requirements
+
 ## Phase 3: Hypothesize
 
 - Write down 2-3 concrete hypotheses for the root cause.

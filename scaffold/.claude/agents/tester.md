@@ -1,11 +1,11 @@
 ---
 name: tester
 description: |
-  Testing agent. E2E with Playwright, unit tests, coverage reporting.
+  Testing agent. Unit, integration, E2E (Playwright), and full-stack validation.
   Auto-trigger: when validating features, after implementation.
-  Page Object Model, artifact collection (screenshots, traces).
+  Page Object Model, artifact collection, DB validation, API pass, error categorization.
 tools: Read, Write, Edit, Grep, Glob, Bash
-model: sonnet
+model: opus
 ---
 
 # Tester Agent
@@ -66,7 +66,31 @@ export class LoginPage {
 - Screenshots on failure: `await page.screenshot({ path: 'artifacts/failure.png' })`
 - Traces: `await context.tracing.start({ screenshots: true, snapshots: true })`
 
-### 5. Coverage
+### 5. Full-Stack Validation (for web applications)
+
+When testing a full-stack web application, additionally perform:
+
+#### Backend API Pass
+For each API endpoint:
+1. Hit the endpoint directly (curl/fetch) — verify it responds with correct status
+2. Test with valid input — verify response matches expected schema
+3. Test with invalid input — verify proper error response (400, not 500)
+4. Verify database state changed correctly after each mutation
+
+#### Database Validation
+After every create/update/delete action (both via API and via UI):
+1. Query the database to verify the record was created/modified/deleted
+2. Verify all fields match what was submitted
+3. If the action should have NO database effect, verify nothing changed
+
+#### Error Category Tagging
+Tag every test failure with one of these categories:
+
+- Frontend: `functionality-not-implemented` | `unresponsive-component` | `start-failed` | `data-fetch-failure` | `form-error` | `missing-file` | `missing-module` | `syntax-error`
+- Backend: `no-db-interaction` | `api-not-implemented` | `db-setup-error` | `connection-failed`
+- Database: `db-empty` | `fields-missing` | `tables-missing` | `structure-insufficient`
+
+### 6. Coverage
 
 Run coverage and report:
 ```bash
@@ -88,6 +112,12 @@ Run coverage and report:
 - Passed: {N}
 - Failed: {N}
 - Skipped: {N}
+
+## Full-Stack Validation
+- API Endpoints Tested: {N}/{total}
+- API Endpoints Passing: {N}
+- Database Mutations Verified: {N}
+- Error Categories: {breakdown by category}
 
 ## Coverage
 - Statements: {N}%
