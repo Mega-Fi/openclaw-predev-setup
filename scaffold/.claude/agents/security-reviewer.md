@@ -94,3 +94,19 @@ npm audit 2>/dev/null || pip audit 2>/dev/null || echo "No package audit tool fo
 - Check both new code AND existing code in modified files.
 - False positives are worse than false negatives — only report with high confidence.
 - Dependency audit is mandatory when `package.json`, `requirements.txt`, or `Cargo.toml` changed.
+
+### 4. OpenClaw Security Review
+
+When reviewing OpenClaw configurations (`openclaw.json`, `.env`, workspace files):
+
+| Check | What to Look For |
+|-------|-----------------|
+| Gateway exposure | `bind` not set to `"loopback"`, auth mode missing |
+| Sandbox disabled | `sandbox.mode: "off"` without justification |
+| Tool policy too open | `profile: "full"` on non-orchestrator agents |
+| Elevated mode | `elevated.enabled: true` without explicit need |
+| Secrets in workspace | Tokens, API keys, passwords in IDENTITY/SOUL/AGENTS/MEMORY files |
+| Network not isolated | `docker.network` set to anything other than `"none"` |
+| ClawHub skills | Unvetted skills installed from marketplace |
+| Outdated version | OpenClaw version < 2026.1.29 (CVE-2026-25253) |
+| File permissions | openclaw.json not 600, ~/.openclaw not 700 |
