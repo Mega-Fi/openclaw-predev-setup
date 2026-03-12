@@ -117,6 +117,25 @@ The loop calls `ralph-loop-headless.sh` which runs iterative Claude sessions. Ea
 - Pass 1 (phases 1-N): Deep functional testing per page group
 - Pass N+1: Cross-cutting edge cases (mobile 375px, keyboard nav, data accuracy, rapid navigation)
 
+### Database Validation (after each mutation)
+
+After testing any create/update/delete action through the UI:
+1. Query the database to verify the record was created/modified/deleted
+2. Verify all fields match what was submitted through the UI
+3. If the action should have NO database effect, verify nothing changed
+
+Document mismatches as "No Database Interaction" findings. This catches the #1 backend failure: endpoints that return success but never touch the database.
+
+## Phase 3.5: Backend API Validation
+
+For each API endpoint discovered during reconnaissance:
+1. Hit the endpoint directly (curl/fetch) — verify it responds with correct status
+2. Test with valid input — verify response schema matches what the frontend expects
+3. Test with invalid input — verify proper error response (400, not 500)
+4. Verify database state changed correctly after each mutation call
+
+Tag findings with backend error categories: `api-not-implemented`, `no-db-interaction`, `db-setup-error`, `connection-failed`
+
 ## Phase 4: Review
 
 After the loop completes:
@@ -135,10 +154,15 @@ These are non-negotiable. They exist because the first version of this tool prod
 5. **Write .ts files, not inline bash.** Complex Playwright scripts must be written as standalone .ts files to avoid escaping issues.
 6. **Check server code.** For backend-related issues, read the actual server action / API route code, not just the UI.
 7. **Test mobile.** Include a 375px viewport pass in the cross-cutting phase.
-8. **Minimum depth per page type:**
-   - **List page**: Verify items display. Click at least one item. Test empty state.
+8. **Tag every finding.** Use these error categories (MANDATORY):
+   - Frontend: `functionality-not-implemented` | `unresponsive-component` | `start-failed` | `data-fetch-failure` | `form-error` | `missing-file` | `missing-module` | `syntax-error`
+   - Backend: `no-db-interaction` | `api-not-implemented` | `db-setup-error` | `connection-failed`
+   - Database: `db-empty` | `fields-missing` | `tables-missing` | `structure-insufficient`
+9. **Minimum depth per page type:**
+   - **List page**: Verify items display. **Verify items match database records.** Click at least one item. Test empty state.
    - **Detail page**: Verify all fields. Click every action button. Document result.
-   - **Form page**: Fill ALL fields. Submit. Verify success/error. Test validation (submit empty).
+   - **Form page**: Fill ALL fields. Submit. Verify success/error. Test validation. **Verify database record was created/updated.**
+   - **Delete action**: Confirm dialog. Execute. **Verify record removed from database.**
    - **Dashboard**: Verify metrics accuracy. Check for misleading status indicators.
 
 ## ANTI-PATTERNS

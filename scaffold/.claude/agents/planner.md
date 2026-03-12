@@ -46,6 +46,44 @@ Step N: [action verb] [specific target]
   Depends on: [step numbers, or "none"]
 ```
 
+### Full-Stack Plan Format (when applicable)
+
+When the task involves building a full-stack web application, additionally produce a structured JSON plan alongside the step breakdown:
+
+```json
+{
+  "backendPlan": {
+    "database": {
+      "tables": [
+        { "name": "users", "columns": [
+          { "name": "id", "type": "number", "primary": true },
+          { "name": "email", "type": "string", "unique": true },
+          { "name": "password_hash", "type": "string" },
+          { "name": "created_at", "type": "datetime" }
+        ]},
+      ],
+      "relationships": ["users has_many orders"]
+    },
+    "endpoints": [
+      { "method": "POST", "path": "/api/users", "requestSchema": { "email": "string", "password": "string" }, "responseSchema": { "id": "number", "email": "string", "token": "string" }, "auth": false }
+    ],
+    "auth": { "strategy": "jwt", "protectedRoutes": ["/api/orders/*"] }
+  },
+  "frontendPlan": {
+    "pages": [
+      { "route": "/", "components": ["Hero", "FeatureGrid"], "dataSource": null },
+      { "route": "/dashboard", "components": ["MetricsPanel", "OrderTable"], "dataSource": "/api/orders" }
+    ],
+    "sharedTypes": {
+      "User": { "id": "number", "email": "string" },
+      "Order": { "id": "number", "userId": "number", "total": "number", "status": "string" }
+    }
+  }
+}
+```
+
+**Define ALL data structures to granular types** (string, number, boolean, datetime, array<T>). This ensures smooth data flow between frontend, backend, and database — type mismatches are a top cause of integration failures.
+
 ### Phase 4: Execution Ordering
 
 - Group independent steps that can run in parallel
