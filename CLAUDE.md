@@ -1,6 +1,6 @@
-# claude-pre-dev-setup
+# OpenClaw Multi-Agent Template
 
-A portable, project-agnostic system that bootstraps any Claude Code project with production-grade infrastructure: CLAUDE.md generation, rules, skills, sub-agents, commands, hooks, and an evolution protocol.
+A portable template that bootstraps OpenClaw multi-agent projects with production-grade infrastructure: Docker-first deployment, security-hardened gateway configs, agent workspace templates, orchestrator patterns, and an evolution protocol.
 
 ## Quick Start
 
@@ -8,59 +8,40 @@ A portable, project-agnostic system that bootstraps any Claude Code project with
 # Bootstrap into a new project
 ./bootstrap.sh /path/to/target-project
 
-# Or use the alias after setup
-claude-init .
+# Open Claude Code and run
+/pre-dev-setup
 ```
 
 ## Architecture
 
 ```
-claude-pre-dev-setup/
-├── bootstrap.sh                    # Main entry point - copies scaffold to target
-├── scaffold/                       # Template files copied to target projects
-│   └── .claude/
-│       ├── rules/                  # Always-loaded rules (~450 tokens)
-│       │   ├── coding-style.md
-│       │   ├── git-workflow.md
-│       │   ├── testing.md
-│       │   ├── security.md
-│       │   ├── output-format.md
-│       │   ├── agents.md
-│       │   ├── performance.md
-│       │   └── parallel-dispatch.md
-│       ├── agents/                 # Sub-agent definitions (~600 tokens idle)
-│       │   ├── planner.md
-│       │   ├── code-architect.md
-│       │   ├── code-reviewer.md
-│       │   ├── security-reviewer.md
-│       │   ├── work-verifier.md
-│       │   └── tester.md
-│       ├── skills/                 # On-demand skills
-│       │   ├── pre-dev-setup/      # Main setup skill with templates
-│       │   ├── systematic-debugging/
-│       │   ├── tdd/
-│       │   ├── frontend-design/
-│       │   ├── 10-10-frontend/
-│       │   ├── webapp-testing/
-│       │   ├── feature-dev/
-│       │   ├── new-skill/
-│       │   └── new-agent/
-│       ├── commands/               # Slash commands
-│       │   ├── commit.md
-│       │   ├── pr.md
-│       │   ├── plan.md
-│       │   ├── code-review.md
-│       │   ├── prd-init.md
-│       │   └── ralph-loop.md
-│       ├── scripts/                # Shell scripts
-│       │   └── ralph-loop-headless.sh
-│       └── hooks/                  # Pre/Post tool hooks
-│           ├── hooks.json
-│           └── security_reminder_hook.py
-├── docs/
-│   ├── CUSTOMIZATION.md
-│   └── ADDING-SKILLS.md
-└── README.md
+claude-predev-setup/                    (branch: feat/openclaw-multi-agent)
+├── bootstrap.sh                         # Copies scaffold + templates + docs to target
+├── scaffold/
+│   ├── .claude/
+│   │   ├── rules/                       # Always-loaded rules (~700 tokens)
+│   │   ├── agents/                      # Claude Code agents for development (~900 tokens idle)
+│   │   ├── skills/                      # On-demand skills (pre-dev-setup, new-agent, deploy-gateway, etc.)
+│   │   ├── commands/                    # Slash commands (commit, pr, plan, code-review, etc.)
+│   │   ├── hooks/                       # Pre/Post tool hooks
+│   │   ├── scripts/                     # Shell scripts
+│   │   └── openclaw/                    # OpenClaw reference documentation
+│   ├── templates/                       # Agent workspace + deployment templates
+│   │   ├── workspace/                   # IDENTITY, SOUL, AGENTS, USER, TOOLS, MEMORY, CRON_JOBS
+│   │   ├── docker/                      # Docker Compose + Dockerfile for gateway
+│   │   ├── scripts/                     # memory-sync.sh, sync-context.js templates
+│   │   ├── deploy.sh.template
+│   │   ├── setup.sh.template
+│   │   └── openclaw.json.template       # Hardened security baseline
+│   └── docs/                            # Documentation templates
+│       ├── AGENT-PATTERNS.md
+│       ├── AGENT-CREATION-CHECKLIST.md
+│       ├── LOCAL-DEPLOYMENT.md
+│       ├── SECRETS-MANAGEMENT.md
+│       └── SECURITY-GUIDE.md
+└── docs/
+    ├── CUSTOMIZATION.md
+    └── ADDING-SKILLS.md
 ```
 
 ## Development Rules
@@ -70,47 +51,48 @@ claude-pre-dev-setup/
 - Agents go in `scaffold/.claude/agents/{agent-name}.md`
 - Rules go in `scaffold/.claude/rules/{rule-name}.md`
 - Commands go in `scaffold/.claude/commands/{command-name}.md`
-- Templates for /pre-dev-setup go in `scaffold/.claude/skills/pre-dev-setup/templates/`
-- Stack profiles go in `scaffold/.claude/skills/pre-dev-setup/profiles/`
+- CLAUDE.md section templates go in `scaffold/.claude/skills/pre-dev-setup/templates/`
+- Channel profiles go in `scaffold/.claude/skills/pre-dev-setup/profiles/`
+- Agent workspace templates go in `scaffold/templates/workspace/`
+- Docker templates go in `scaffold/templates/docker/`
+- Documentation templates go in `scaffold/docs/`
+- OpenClaw reference docs go in `scaffold/.claude/openclaw/`
 
 ### Naming Conventions
-- Skill directories: kebab-case (`systematic-debugging`, `10-10-frontend`)
-- Agent files: kebab-case (`code-reviewer.md`, `work-verifier.md`)
-- Rule files: kebab-case (`coding-style.md`, `git-workflow.md`)
-- Command files: kebab-case (`code-review.md`, `ralph-loop.md`)
-
-### When Adding New Content
-- **New skill**: Create `scaffold/.claude/skills/{name}/SKILL.md` with YAML frontmatter
-- **New agent**: Create `scaffold/.claude/agents/{name}.md` with role, triggers, and phases
-- **New rule**: Create `scaffold/.claude/rules/{name}.md` (keep under 100 tokens)
-- **New command**: Create `scaffold/.claude/commands/{name}.md`
-- **New template**: Add to `scaffold/.claude/skills/pre-dev-setup/templates/`
-- **New profile**: Add to `scaffold/.claude/skills/pre-dev-setup/profiles/`
+- Skill directories: kebab-case (`deploy-gateway`, `security-audit`)
+- Agent files: kebab-case (`agent-architect.md`, `workspace-reviewer.md`)
+- Rule files: kebab-case (`openclaw-workspace.md`, `openclaw-security.md`)
+- Template files: SCREAMING_CASE for workspace files (`IDENTITY.md`, `SOUL.md`)
+- Template variables: `{{variable_name}}` syntax
 
 ### Token Budget
-- Rules should be concise (~50-100 tokens each, ~450 total)
-- Agent descriptions should be minimal when idle (~100 tokens each)
-- Skills load on-demand, so they can be longer
-- Total idle context budget target: ~1,850 tokens
+- Rules: ~700 tokens (11 rules × ~65 tokens each)
+- Agent descriptions: ~900 tokens idle (8 agents × ~110 tokens each)
+- Total idle context: ~1,600 tokens (under 1,950 budget)
 
 ## Testing Changes
 
 1. Run `./bootstrap.sh /tmp/test-project` to test bootstrap
 2. Open the test project in Claude Code
-3. Run `/pre-dev-setup` to test the full flow
-4. Verify generated CLAUDE.md and customized files
+3. Run `/pre-dev-setup` to test the full interview + generation flow
+4. Verify generated CLAUDE.md, openclaw.json, Docker Compose, and agent workspaces
+5. Run `/security-audit` to verify hardened baseline
+
+## Key Files
+
+| File | Purpose |
+|------|---------|
+| `bootstrap.sh` | Entry point, copies scaffold + templates + docs |
+| `scaffold/.claude/skills/pre-dev-setup/SKILL.md` | 14-question interview + project generation |
+| `scaffold/.claude/skills/pre-dev-setup/templates/*.md` | CLAUDE.md section templates |
+| `scaffold/.claude/skills/pre-dev-setup/profiles/*.md` | Channel-specific configurations |
+| `scaffold/templates/openclaw.json.template` | Hardened gateway config template |
+| `scaffold/templates/docker/docker-compose.yml.template` | Docker Compose for gateway |
+| `scaffold/templates/workspace/*.md` | Agent workspace file templates |
+| `scaffold/docs/SECURITY-GUIDE.md` | Comprehensive security documentation |
 
 ## Git Workflow
 
 - Conventional commits: `feat:`, `fix:`, `docs:`, `chore:`
 - Co-author line: `Co-Authored-By: Claude <noreply@anthropic.com>`
 - Keep commits atomic and focused
-
-## Key Files
-
-| File | Purpose |
-|------|---------|
-| `bootstrap.sh` | Entry point, handles merge/overwrite logic |
-| `scaffold/.claude/skills/pre-dev-setup/SKILL.md` | Main setup orchestrator |
-| `scaffold/.claude/skills/pre-dev-setup/templates/*.md` | CLAUDE.md template sections |
-| `scaffold/.claude/skills/pre-dev-setup/profiles/*.md` | Stack-specific configurations |

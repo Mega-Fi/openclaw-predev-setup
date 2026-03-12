@@ -32,3 +32,22 @@ The `work-verifier` agent can be invoked manually or automatically:
 - When you're unsure if requirements are fully met
 
 Run it: delegate to the `work-verifier` agent with a description of what was done and the original requirements.
+
+### Before Deploying Agents
+
+1. Run `/workspace-audit` — all agent workspaces must be compliant
+2. Run `/security-audit` — gateway config must pass all checks
+3. Verify `openclaw.json` has sandbox enabled for all non-orchestrator agents
+4. Verify `.env` has all required variables and correct file permissions (600)
+5. Verify Docker containers start cleanly: `docker compose up -d && docker compose ps`
+6. Test agent responds via channel after deployment
+
+### Agent Workspace Verification
+
+For each new or modified agent workspace:
+- AGENTS.md has all 6 required sections
+- MEMORY.md has all 5 required sections and is under 8KB
+- All skills registered in AGENTS.md Commands section
+- No secrets in workspace files
+- Context symlinks resolve correctly
+- Delegate to `workspace-reviewer` agent for full compliance check
